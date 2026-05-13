@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FactIN · Quiz</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="brand"><span class="dot"></span>Fact<span class="suffix">IN</span> · Quiz</div>
+    <div class="nav-actions">
+      <a class="btn btn-ghost" href="{{ url_for('index') }}">← Dashboard</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="quiz-shell">
+
+      <div class="quiz-header">
+        <div>
+          <h2>10 Questions · From Today's News</h2>
+          <p>Answer based on the dashboard stories. Score saved instantly.</p>
+        </div>
+      </div>
+
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress"><span id="progressBar"></span></div>
+        <div class="progress-label"><span id="progressText">0</span> of {{ questions|length }} answered</div>
+      </div>
+
+      <form method="POST" action="{{ url_for('submit') }}" id="quizForm">
+        <div class="quiz-body">
+
+          <input class="name-input" type="text" name="username"
+                 placeholder="Your name (optional)" maxlength="32"/>
+
+          {% for q in questions %}
+          <div class="question" data-q="{{ q.id }}" id="question-{{ loop.index }}">
+            <div class="qnum">Question {{ loop.index }} of {{ questions|length }}</div>
+            <h4>{{ q.question }}</h4>
+            <div class="options">
+              {% for opt in q.options %}
+              <label class="option">
+                <input type="radio" name="q_{{ q.id }}" value="{{ loop.index0 }}" required/>
+                <span class="radio-circle"></span>
+                <span>{{ opt }}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+
+          <div class="submit-wrap">
+            <button type="submit" class="btn-submit">Submit Quiz →</button>
+          </div>
+
+        </div>
+      </form>
+    </div>
+
+    <div class="footer">FactIN · {{ questions|length }} questions · generated fresh each visit</div>
+  </div>
+
+  <script>
+    const total = {{ questions|length if questions else 0 }};
+    const bar   = document.getElementById('progressBar');
+    const label = document.getElementById('progressText');
+
+    document.querySelectorAll('.option input').forEach(inp => {
+      inp.addEventListener('change', () => {
+        // Style options within this question only
+        const parentQ = inp.closest('.question');
+        parentQ.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+        inp.closest('.option').classList.add('selected');
+        parentQ.classList.add('answered');
+
+        // Update progress
+        const answered = new Set();
+        document.querySelectorAll('.option input:checked').forEach(c => answered.add(c.name));
+        const count = answered.size;
+        bar.style.width = (count / total * 100) + '%';
+        label.textContent = count;
+      });
+    });
+
+    // Warn before leaving with unanswered questions
+    window.addEventListener('beforeunload', e => {
+      const answered = document.querySelectorAll('.option input:checked').length;
+      if (answered > 0 && answered < total) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+    document.getElementById('quizForm').addEventListener('submit', () => {
+      window.removeEventListener('beforeunload', () => {});
+    });
+  </script>
+</body>
+</html>

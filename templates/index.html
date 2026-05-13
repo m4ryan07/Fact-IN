@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FactIN · AI News Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="brand"><span class="dot"></span>Fact<span class="suffix">IN</span></div>
+    <div class="nav-actions">
+      <a class="btn btn-ghost" href="{{ url_for('index', refresh=1) }}">↻ Refresh</a>
+      <a class="btn btn-primary" href="{{ url_for('quiz') }}">Take the Quiz →</a>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <section class="hero">
+      <div>
+        <h1>Today's intelligence,<br/><em>synthesized by AI.</em></h1>
+        <p>Fact IN transforms today’s headlines into an interactive news experience — real stories, sharp insights, and quizzes that challenge how closely you follow the world.</p>
+        <div class="stats">
+          <div class="stat"><div class="v">{{ india|length }}</div><div class="l">India</div></div>
+          <div class="stat"><div class="v">{{ global_|length }}</div><div class="l">Global</div></div>
+          <div class="stat"><div class="v">10</div><div class="l">Quiz Qs</div></div>
+        </div>
+      </div>
+      <div class="hero-cta">
+        <h3>Ready to test yourself?</h3>
+        <small>Each quiz is generated from the exact stories on this page — no surprises, no off-topic trivia.</small>
+        <a class="btn btn-primary" href="{{ url_for('quiz') }}">Start Quiz →</a>
+      </div>
+    </section>
+
+    <div class="section-title">India · Top 10 <span class="bar"></span></div>
+    <div class="grid">
+      {% for a in india %}
+      <article class="card">
+        <div class="meta">
+          <span class="pill india">India</span>
+          <span class="pill cat">{{ a.category }}</span>
+        </div>
+        <h3>{{ a.title }}</h3>
+        <p>{{ a.summary }}</p>
+        <div class="source"><span>📰 {{ a.source }}</span><span>#{{ a.id }}</span></div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div class="section-title">Global · Top 5 <span class="bar"></span></div>
+    <div class="grid">
+      {% for a in global_ %}
+      <article class="card">
+        <div class="meta">
+          <span class="pill global">Global</span>
+          <span class="pill cat">{{ a.category }}</span>
+        </div>
+        <h3>{{ a.title }}</h3>
+        <p>{{ a.summary }}</p>
+        <div class="source"><span>🌐 {{ a.source }}</span><span>#{{ a.id }}</span></div>
+      </article>
+      {% endfor %}
+    </div>
+
+    {% if leaderboard %}
+    <div class="section-title">Recent Scores <span class="bar"></span></div>
+    <div class="leaderboard">
+      <table>
+        <thead><tr><th>Player</th><th>Score</th><th>%</th><th>When</th></tr></thead>
+        <tbody>
+          {% for s in leaderboard %}
+          <tr>
+            <td>{{ s.username }}</td>
+            <td class="score">{{ s.score }} / {{ s.total }}</td>
+            <td class="score">{{ s.percentage }}%</td>
+            <td>{{ s.taken_at[:16].replace('T',' ') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+      FactIN · Powered by Groq + Llama 3 70B ·
+      <a href="{{ url_for('new_session') }}">Reset session</a>
+    </div>
+  </div>
+</body>
+</html>

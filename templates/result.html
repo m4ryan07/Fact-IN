@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FactIN · Result</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="brand"><span class="dot"></span>Fact<span class="suffix">IN</span> · Result</div>
+    <div class="nav-actions">
+      <a class="btn btn-ghost" href="{{ url_for('index') }}">Dashboard</a>
+      <a class="btn btn-primary" href="{{ url_for('new_session') }}">New Session ↻</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="result-grid">
+
+      <div class="score-card">
+        <h2>{{ r.username }}</h2>
+        <small>Your performance today</small>
+
+        {% set pct    = r.percentage %}
+        {% set radius = 82 %}
+        {% set circ   = 2 * 3.14159 * radius %}
+        {% set offset = circ - (pct / 100) * circ %}
+
+        <div class="ring-wrap">
+          <svg class="ring" width="190" height="190" viewBox="0 0 190 190">
+            <circle class="bg" cx="95" cy="95" r="{{ radius }}"/>
+            <circle class="fg" cx="95" cy="95" r="{{ radius }}"
+                    stroke-dasharray="{{ circ }}"
+                    stroke-dashoffset="{{ circ }}"
+                    data-offset="{{ offset }}"/>
+          </svg>
+          <div class="ring-label">
+            <div class="pct">{{ pct }}%</div>
+            <div class="lbl">{{ r.score }} / {{ r.total }}</div>
+          </div>
+        </div>
+
+        {% if pct >= 80 %}
+          <div class="verdict great">🌟 Outstanding!</div>
+        {% elif pct >= 50 %}
+          <div class="verdict good">👍 Solid effort</div>
+        {% else %}
+          <div class="verdict bad">📚 Keep reading</div>
+        {% endif %}
+
+        <div style="display:flex; flex-direction:column; gap:10px; width:100%; margin-top:20px;">
+          <a class="btn btn-primary" href="{{ url_for('quiz') }}" style="text-align:center; justify-content:center;">Retake Quiz →</a>
+          <a class="btn btn-ghost" href="{{ url_for('index') }}" style="text-align:center; justify-content:center;">← Back to News</a>
+        </div>
+      </div>
+
+      <div class="breakdown">
+        <div class="breakdown-header">Detailed Review — {{ r.score }} correct of {{ r.total }}</div>
+        {% for item in r.breakdown %}
+        <div class="review-item {{ 'correct' if item.is_correct else 'wrong' }}">
+          <div class="q">
+            {% if item.is_correct %}✓{% else %}✗{% endif %}
+            Q{{ loop.index }}. {{ item.question }}
+          </div>
+          <div class="a">
+            Your answer: <b>
+              {% if 0 <= item.chosen < item.options|length %}
+                {{ item.options[item.chosen] }}
+              {% else %}— not answered —{% endif %}
+            </b>
+            {% if not item.is_correct %}
+              <br/>Correct: <span class="correct-ans">{{ item.options[item.correct] }}</span>
+            {% endif %}
+          </div>
+          {% if item.explanation %}
+            <div class="exp">💡 {{ item.explanation }}</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+
+    </div>
+    <div class="footer">FactIN · Scores saved to SQLite · Built with Flask + Groq</div>
+  </div>
+
+  <script>
+    // Animate the ring on load
+    const fg = document.querySelector('.ring .fg');
+    if (fg) {
+      const target = parseFloat(fg.dataset.offset);
+      requestAnimationFrame(() => {
+        fg.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1)';
+        fg.style.strokeDashoffset = target;
+      });
+    }
+  </script>
+</body>
+</html>
